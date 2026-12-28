@@ -5,7 +5,7 @@
 const pebbles = (() => {
   const rng = makeRng(20261228);
   const dots = [];
-  for (let i = 0; i < 1500; i++) {
+  for (let i = 0; i < 700; i++) {
     dots.push({
       x: SHEET.left + rng() * (SHEET.right - SHEET.left),
       y: SHEET.top + rng() * (SHEET.bottom - SHEET.top),
@@ -108,6 +108,28 @@ function drawSheet(ctx) {
   sheen.addColorStop(1, 'rgba(120,180,230,0)');
   ctx.fillStyle = sheen;
   ctx.fillRect(SHEET.left, SHEET.top, SHEET.right - SHEET.left, SHEET.bottom - SHEET.top);
+  // Painted club crest and lane chevrons frozen under the ice.
+  ctx.save();
+  ctx.translate(372, SHEET.centerY);
+  ctx.beginPath(); ctx.arc(0, 0, 104, 0, Math.PI * 2);
+  ctx.strokeStyle = 'rgba(46,111,216,0.20)'; ctx.lineWidth = 10; ctx.stroke();
+  ctx.beginPath(); ctx.arc(0, 0, 66, 0, Math.PI * 2);
+  ctx.strokeStyle = 'rgba(215,38,61,0.16)'; ctx.stroke();
+  ctx.fillStyle = 'rgba(20,50,90,0.20)';
+  ctx.font = '900 30px system-ui, sans-serif';
+  ctx.textAlign = 'center';
+  ctx.fillText('BUTTON', 0, -6);
+  ctx.fillText('& BROOM', 0, 30);
+  ctx.restore();
+  ctx.strokeStyle = 'rgba(46,111,216,0.28)';
+  ctx.lineWidth = 7; ctx.lineCap = 'round';
+  for (const cx of [238, 500, 566]) {
+    ctx.beginPath();
+    ctx.moveTo(cx - 16, SHEET.centerY - 30);
+    ctx.lineTo(cx + 14, SHEET.centerY);
+    ctx.lineTo(cx - 16, SHEET.centerY + 30);
+    ctx.stroke();
+  }
 
   drawHouse(ctx);
   // Centre line and tee line.
@@ -125,7 +147,9 @@ function drawSheet(ctx) {
   ctx.textAlign = 'center';
   ctx.fillText('HOG LINE', SHEET.hogX, SHEET.top + 22);
   ctx.fillStyle = 'rgba(20,40,70,0.85)';
-  ctx.fillText('BACK LINE', SHEET.backX - 8, SHEET.bottom - 12);
+  ctx.textAlign = 'right';
+  ctx.fillText('BACK LINE', SHEET.backX - 10, SHEET.bottom - 12);
+  ctx.textAlign = 'center';
   // Hacks: the footholds the delivery pushes from.
   for (const dy of [-26, 26]) {
     ctx.fillStyle = '#24344d';
@@ -177,11 +201,11 @@ function drawBrushTrail(ctx, points) {
   for (let i = 1; i < points.length; i++) {
     const p = points[i], q = points[i - 1];
     const fade = i / points.length;
-    ctx.strokeStyle = 'rgba(255,255,255,' + (0.16 + fade * 0.5) + ')';
-    ctx.lineWidth = 30;
+    ctx.strokeStyle = 'rgba(96,168,232,' + (0.28 + fade * 0.42) + ')';
+    ctx.lineWidth = 34;
     ctx.beginPath(); ctx.moveTo(q.x, q.y); ctx.lineTo(p.x, p.y); ctx.stroke();
-    ctx.strokeStyle = 'rgba(150,200,240,' + (0.10 + fade * 0.28) + ')';
-    ctx.lineWidth = 30;
+    ctx.strokeStyle = 'rgba(255,255,255,' + (0.35 + fade * 0.55) + ')';
+    ctx.lineWidth = 20;
     ctx.setLineDash([3, 7]);
     ctx.beginPath(); ctx.moveTo(q.x, q.y); ctx.lineTo(p.x, p.y); ctx.stroke();
     ctx.setLineDash([]);
@@ -195,8 +219,8 @@ function drawSlideTrail(ctx, stone) {
   ctx.lineCap = 'round';
   for (let i = 1; i < stone.trail.length; i++) {
     const p = stone.trail[i], q = stone.trail[i - 1];
-    ctx.strokeStyle = 'rgba(90,140,190,' + (0.05 + 0.2 * (i / stone.trail.length)) + ')';
-    ctx.lineWidth = 12;
+    ctx.strokeStyle = 'rgba(70,125,185,' + (0.12 + 0.34 * (i / stone.trail.length)) + ')';
+    ctx.lineWidth = 13;
     ctx.beginPath(); ctx.moveTo(q.x, q.y); ctx.lineTo(p.x, p.y); ctx.stroke();
   }
   ctx.restore();
@@ -271,21 +295,21 @@ function drawBrush(ctx, stone, sweeping, timeMs) {
   ctx.strokeStyle = '#8a6500'; ctx.lineWidth = 1.6; ctx.stroke();
   ctx.strokeStyle = 'rgba(90,65,10,0.8)'; ctx.lineWidth = 1.4;
   for (let x = -19; x <= 19; x += 4) {
-    ctx.beginPath(); ctx.moveTo(x, 5); ctx.lineTo(x + 1.5, 12); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(x, -6); ctx.lineTo(x + 1.5, -13); ctx.stroke();
   }
-  // Handle trailing back over the stone.
+  // Handle trailing back over the stone, toward the sweepers.
   ctx.strokeStyle = '#7a4a21'; ctx.lineWidth = 5; ctx.lineCap = 'round';
-  ctx.beginPath(); ctx.moveTo(0, -6); ctx.lineTo(10, -58); ctx.stroke();
+  ctx.beginPath(); ctx.moveTo(0, 6); ctx.lineTo(-12, 62); ctx.stroke();
   ctx.restore();
 }
 
 function drawAimGuide(ctx, game) {
-  if (game.phase !== 'aim' && game.phase !== 'aiAim') return;
+  if (game.phase !== 'aim' && game.phase !== 'charging' && game.phase !== 'aiAim') return;
   const stone = game.currentStone;
   if (!stone) return;
   // Predicted curling path: simulate the same physics, draw dotted.
   const ghost = makeStone(stone.team, stone.x, stone.y);
-  const weight = game.phase === 'aim' ? game.previewWeight() : game.aiPlanWeight;
+  const weight = game.phase === 'aiAim' ? game.aiPlanWeight : game.displayWeight();
   deliverStone(ghost, game.aimAngle, weight, game.curlDir);
   const others = game.stones.filter((s) => s !== stone && !s.out)
     .map((s) => { const c = makeStone(s.team, s.x, s.y); c.delivered = true; return c; });
@@ -299,8 +323,8 @@ function drawAimGuide(ctx, game) {
   ctx.save();
   points.forEach((p, i) => {
     ctx.beginPath();
-    ctx.arc(p.x, p.y, 4.2 - i * 0.03, 0, Math.PI * 2);
-    ctx.fillStyle = 'rgba(20,60,110,' + clamp(0.75 - i * 0.012, 0.15, 0.75) + ')';
+    ctx.arc(p.x, p.y, 5 - i * 0.03, 0, Math.PI * 2);
+    ctx.fillStyle = 'rgba(15,55,110,' + clamp(0.9 - i * 0.012, 0.25, 0.9) + ')';
     ctx.fill();
   });
   // Resting ghost where the stone would finish.
@@ -315,9 +339,9 @@ function drawAimGuide(ctx, game) {
 }
 
 function drawWeightMeter(ctx, game) {
-  const x = 56, y = 706, w = 560, h = 34;
+  const x = 56, y = 702, w = 560, h = 32;
   ctx.fillStyle = 'rgba(10,24,44,0.88)';
-  roundRectPath(ctx, x - 8, y - 30, w + 16, h + 44, 10); ctx.fill();
+  roundRectPath(ctx, x - 8, y - 30, w + 16, h + 58, 10); ctx.fill();
   ctx.strokeStyle = '#33517a'; ctx.lineWidth = 2; ctx.stroke();
   ctx.fillStyle = '#cfe4ff';
   ctx.font = '800 16px system-ui, sans-serif';
@@ -379,7 +403,7 @@ function drawScoreboard(ctx, game) {
   ctx.fillText('BUTTON & BROOM', 62, 52);
   ctx.fillStyle = '#8fb6dd';
   ctx.font = '700 16px system-ui, sans-serif';
-  ctx.fillText('CURLING CLUB — you are RED, the Harvest skip is YELLOW', 62, 78);
+  ctx.fillText('CURLING CLUB — RED (you) vs YELLOW', 62, 78);
 
   // End + hammer, big and unmissable.
   ctx.fillStyle = '#10233c';
@@ -440,9 +464,9 @@ function drawMessageBar(ctx, game) {
 
 function drawBanner(ctx, title, subtitle, color) {
   ctx.save();
-  ctx.fillStyle = 'rgba(6,16,30,0.55)';
+  ctx.fillStyle = 'rgba(6,16,30,0.34)';
   ctx.fillRect(SHEET.left, SHEET.top, SHEET.right - SHEET.left, SHEET.bottom - SHEET.top);
-  const w = 640, h = 150, x = (SHEET.left + SHEET.right) / 2 - w / 2, y = SHEET.centerY - h / 2;
+  const w = 600, h = 150, x = 150, y = SHEET.centerY - h / 2;
   ctx.fillStyle = 'rgba(8,20,38,0.95)';
   roundRectPath(ctx, x, y, w, h, 16); ctx.fill();
   ctx.strokeStyle = color; ctx.lineWidth = 4; ctx.stroke();

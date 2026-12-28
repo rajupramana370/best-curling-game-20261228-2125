@@ -44,7 +44,7 @@ function attachInput(canvas, game) {
     } else if (key === 'q' || key === 'a') {
       game.curlDir = -1;
       game.flashCurl();
-    } else if (key === 'e' || key === 'd' && event.shiftKey) {
+    } else if (key === 'e') {
       game.curlDir = 1;
       game.flashCurl();
     } else if (key === 'arrowup') {

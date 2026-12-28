@@ -74,7 +74,7 @@ function aiDelivery(plan, difficulty, rng) {
   const dy = plan.targetY - SHEET.centerY;
   const distance = Math.hypot(dx, dy);
   // Expected curl drift over the run; aim the other way to compensate.
-  const drift = plan.kind === 'takeout' ? 14 : 42;
+  const drift = plan.kind === 'takeout' ? 12 : 36;
   const aimY = plan.targetY - plan.curlDir * drift;
   let angle = Math.atan2(aimY - SHEET.centerY, dx);
   angle += (rng() * 2 - 1) * difficulty.aimError;

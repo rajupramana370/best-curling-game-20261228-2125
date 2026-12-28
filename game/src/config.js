@@ -30,7 +30,7 @@ const TEAMS = {
 const PHYSICS = {
   friction: 62,        // px/s^2 of slide deceleration on fresh pebble
   sweptFriction: 40,   // sweeping polishes the path: the stone runs farther
-  curlAccel: 15,       // lateral px/s^2 at full grip, grows as the stone slows
+  curlAccel: 12,       // lateral px/s^2 at full grip, grows as the stone slows
   sweptCurl: 0.32,     // sweeping straightens the line to this share of curl
   restitution: 0.94,   // granite on granite is lively
   stopSpeed: 4,        // below this a stone is at rest

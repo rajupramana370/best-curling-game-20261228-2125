@@ -285,7 +285,7 @@ function setupScene(game, scene) {
     game.currentStone = makeStone('red', SHEET.hackX, SHEET.centerY);
     game.turnTeam = 'red';
     game.phase = 'charging';
-    game.charge = 0.62;
+    game.charge = 0.43;
     game.aimAngle = -0.045;
     game.curlDir = 1;
     brushArc(game, 330, SHEET.centerY - 120, 700, SHEET.centerY - 62, 22);
@@ -327,7 +327,7 @@ function setupScene(game, scene) {
     sceneStone(game, 'yellow', SHEET.teeX + 78, SHEET.centerY - 62, 0.2);
     sceneStone(game, 'yellow', SHEET.teeX - 96, SHEET.centerY - 84, -1.4);
     sceneStone(game, 'red', SHEET.hogX + 140, SHEET.centerY + 6, 0.7);
-    brushArc(game, 320, SHEET.centerY + 70, 820, SHEET.centerY + 30, -20);
+    brushArc(game, 300, SHEET.centerY + 168, 830, SHEET.centerY + 118, -26);
     game.phase = 'endScore';
     game.banner = { title: 'RED SCORES 4', color: TEAMS.red.main,
       subtitle: 'End 3 done · hammer to YELLOW · click / SPACE for end 4' };
